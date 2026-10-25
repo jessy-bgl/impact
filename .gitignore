@@ -37,8 +37,8 @@ yarn-error.*
 coverage/
 
 # Android
-android/
+/android/
 
 # iOS
-ios/
+/ios/
 .env
