@@ -89,7 +89,9 @@
             "headlines": {
               "en": "Impact"
             },
-            "headlineLanguages": ["en"],
+            "headlineLanguages": [
+              "en"
+            ],
             "currentHeadlineLang": "en",
             "headlineFont": "'DM Serif Display', sans-serif",
             "headlineSize": 200,
@@ -116,7 +118,9 @@
             "subheadlines": {
               "en": "Mon empreinte carbone"
             },
-            "subheadlineLanguages": ["en"],
+            "subheadlineLanguages": [
+              "en"
+            ],
             "currentSubheadlineLang": "en",
             "subheadlineFont": "'DM Sans', sans-serif",
             "subheadlineSize": 130,
@@ -167,7 +171,7 @@
           },
           "screenshot": {
             "scale": 80,
-            "y": -25,
+            "y": -28,
             "x": 50,
             "rotation": 0,
             "perspective": 0,
@@ -200,7 +204,9 @@
             "headlines": {
               "en": "Mes émissions"
             },
-            "headlineLanguages": ["en"],
+            "headlineLanguages": [
+              "en"
+            ],
             "currentHeadlineLang": "en",
             "headlineFont": "'DM Sans', sans-serif",
             "headlineSize": 150,
@@ -221,13 +227,15 @@
             },
             "currentLayoutLang": "en",
             "position": "bottom",
-            "offsetY": 15,
-            "lineHeight": 150,
+            "offsetY": 10,
+            "lineHeight": 110,
             "subheadlineEnabled": true,
             "subheadlines": {
               "en": "par catégories"
             },
-            "subheadlineLanguages": ["en"],
+            "subheadlineLanguages": [
+              "en"
+            ],
             "currentSubheadlineLang": "en",
             "subheadlineFont": "'DM Sans', sans-serif",
             "subheadlineSize": 130,
@@ -311,7 +319,9 @@
             "headlines": {
               "en": "Mes émissions"
             },
-            "headlineLanguages": ["en"],
+            "headlineLanguages": [
+              "en"
+            ],
             "currentHeadlineLang": "en",
             "headlineFont": "'DM Sans', sans-serif",
             "headlineSize": 150,
@@ -333,12 +343,14 @@
             "currentLayoutLang": "en",
             "position": "bottom",
             "offsetY": 16,
-            "lineHeight": 150,
+            "lineHeight": 110,
             "subheadlineEnabled": false,
             "subheadlines": {
               "en": "par catégories"
             },
-            "subheadlineLanguages": ["en"],
+            "subheadlineLanguages": [
+              "en"
+            ],
             "currentSubheadlineLang": "en",
             "subheadlineFont": "'DM Sans', sans-serif",
             "subheadlineSize": 130,
@@ -389,7 +401,7 @@
           },
           "screenshot": {
             "scale": 80,
-            "y": 180,
+            "y": 151,
             "x": 50,
             "rotation": 0,
             "perspective": 0,
@@ -422,7 +434,9 @@
             "headlines": {
               "en": "Mes émissions"
             },
-            "headlineLanguages": ["en"],
+            "headlineLanguages": [
+              "en"
+            ],
             "currentHeadlineLang": "en",
             "headlineFont": "'DM Sans', sans-serif",
             "headlineSize": 150,
@@ -443,13 +457,15 @@
             },
             "currentLayoutLang": "en",
             "position": "top",
-            "offsetY": 13,
-            "lineHeight": 150,
+            "offsetY": 7,
+            "lineHeight": 110,
             "subheadlineEnabled": true,
             "subheadlines": {
               "en": "au fil du temps"
             },
-            "subheadlineLanguages": ["en"],
+            "subheadlineLanguages": [
+              "en"
+            ],
             "currentSubheadlineLang": "en",
             "subheadlineFont": "'DM Sans', sans-serif",
             "subheadlineSize": 130,
@@ -499,7 +515,7 @@
             "noiseIntensity": 0
           },
           "screenshot": {
-            "scale": 75,
+            "scale": 80,
             "y": 15,
             "x": 50,
             "rotation": 0,
@@ -533,7 +549,9 @@
             "headlines": {
               "en": "Actions"
             },
-            "headlineLanguages": ["en"],
+            "headlineLanguages": [
+              "en"
+            ],
             "currentHeadlineLang": "en",
             "headlineFont": "'DM Sans', sans-serif",
             "headlineSize": 150,
@@ -554,13 +572,15 @@
             },
             "currentLayoutLang": "en",
             "position": "bottom",
-            "offsetY": 12,
-            "lineHeight": 150,
+            "offsetY": 9,
+            "lineHeight": 110,
             "subheadlineEnabled": true,
             "subheadlines": {
               "en": "personnalisées"
             },
-            "subheadlineLanguages": ["en"],
+            "subheadlineLanguages": [
+              "en"
+            ],
             "currentSubheadlineLang": "en",
             "subheadlineFont": "'DM Sans', sans-serif",
             "subheadlineSize": 130,
@@ -611,7 +631,7 @@
           },
           "screenshot": {
             "scale": 80,
-            "y": 162,
+            "y": 137,
             "x": 50,
             "rotation": 0,
             "perspective": 0,
@@ -644,7 +664,9 @@
             "headlines": {
               "en": "Ordres de grandeur"
             },
-            "headlineLanguages": ["en"],
+            "headlineLanguages": [
+              "en"
+            ],
             "currentHeadlineLang": "en",
             "headlineFont": "'DM Sans', sans-serif",
             "headlineSize": 150,
@@ -666,12 +688,14 @@
             "currentLayoutLang": "en",
             "position": "top",
             "offsetY": 6,
-            "lineHeight": 150,
+            "lineHeight": 110,
             "subheadlineEnabled": true,
             "subheadlines": {
               "en": "impactco2.fr"
             },
-            "subheadlineLanguages": ["en"],
+            "subheadlineLanguages": [
+              "en"
+            ],
             "currentSubheadlineLang": "en",
             "subheadlineFont": "'DM Sans', sans-serif",
             "subheadlineSize": 130,
@@ -687,12 +711,14 @@
           "overrides": {}
         }
       ],
-      "selectedIndex": 2,
-      "outputDevice": "iphone-6.5",
-      "customWidth": 1320,
-      "customHeight": 2868,
+      "selectedIndex": 0,
+      "outputDevice": "custom",
+      "customWidth": 1179,
+      "customHeight": 2556,
       "currentLanguage": "en",
-      "projectLanguages": ["en"],
+      "projectLanguages": [
+        "en"
+      ],
       "defaults": {
         "background": {
           "type": "gradient",
@@ -745,7 +771,9 @@
           "headlines": {
             "en": ""
           },
-          "headlineLanguages": ["en"],
+          "headlineLanguages": [
+            "en"
+          ],
           "currentHeadlineLang": "en",
           "headlineFont": "-apple-system, BlinkMacSystemFont, 'SF Pro Display'",
           "headlineSize": 100,
@@ -772,7 +800,9 @@
           "subheadlines": {
             "en": ""
           },
-          "subheadlineLanguages": ["en"],
+          "subheadlineLanguages": [
+            "en"
+          ],
           "currentSubheadlineLang": "en",
           "subheadlineFont": "-apple-system, BlinkMacSystemFont, 'SF Pro Display'",
           "subheadlineSize": 50,
