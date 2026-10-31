@@ -128,7 +128,12 @@ const completeProfile = () =>
 
 describe("ActionsTourProvider", () => {
   beforeEach(() => {
+    jest.useFakeTimers();
     useAppStore.setState(defaultAppStore(), true);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it("starts the tour on first arrival", async () => {

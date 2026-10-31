@@ -124,7 +124,12 @@ const firstCategoryStepId = PROFILE_TOUR_STEPS.find(
 
 describe("ProfileTourProvider", () => {
   beforeEach(() => {
+    jest.useFakeTimers();
     useAppStore.setState(defaultAppStore(), true);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it("starts the tour on first arrival", async () => {

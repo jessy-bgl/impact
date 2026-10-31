@@ -2,6 +2,7 @@ import { DottedName } from "@incubateur-ademe/nosgestesclimat";
 import AdemeModel from "@incubateur-ademe/nosgestesclimat/public/co2-model.FR-lang.fr.json";
 import personasData from "@incubateur-ademe/nosgestesclimat/public/personas-fr.json";
 
+import { legacyActionIds } from "@carbonFootprint/domain/entities/action/legacyActions";
 import {
   ademeCategoryRoots,
   ademeCategoryRules,
@@ -306,6 +307,22 @@ describe("AdemeComputeEngine", () => {
 
       expect(unquantified.length).toBeGreaterThan(0);
       for (const action of unquantified) expect(action.savedFootprint).toBe(0);
+    });
+
+    it("gives an action the id of the legacy action it replaces", () => {
+      const legacyIdById = Object.fromEntries(
+        actionRules.map(([dottedName, rule]) => [
+          rule?.meta?.id,
+          legacyActionIds[dottedName as DottedName],
+        ]),
+      );
+      const actions = getActions();
+
+      expect(actions.some((action) => action.legacyId !== undefined)).toBe(
+        true,
+      );
+      for (const action of actions)
+        expect(action.legacyId).toBe(legacyIdById[action.id]);
     });
 
     // An action group points to the footprint root it belongs to.

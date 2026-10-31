@@ -10,6 +10,8 @@ export default async (): Promise<Config> => {
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|marked|github-slugger)",
     ],
     moduleNameMapper: {},
+    // Hybrid laptop CPUs: one worker per thread oversubscribes the few fast cores.
+    ...(process.env.CI ? {} : { maxWorkers: "50%" }),
   };
 
   const aliases = getAliasesInTsConfig();

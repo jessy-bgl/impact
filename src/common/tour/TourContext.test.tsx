@@ -239,8 +239,13 @@ const renderTour = async ({
 
 describe("TourProvider", () => {
   beforeEach(() => {
+    jest.useFakeTimers();
     measurer = new StubMeasurer();
     recorder = new TourRecorder();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it("stays idle until the tour is started", async () => {

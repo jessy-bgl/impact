@@ -1,37 +1,48 @@
-import { ActionState } from "@carbonFootprint/domain/entities/action/Action";
+import { ActionsStubRepository } from "@carbonFootprint/data/repositories/actions.stub.repository";
+import {
+  Action,
+  ActionState,
+} from "@carbonFootprint/domain/entities/action/Action";
 import { ActionStub } from "@carbonFootprint/domain/entities/action/Action.stub";
-import { legacyActionIds } from "@carbonFootprint/domain/entities/action/legacyActions";
+import { ComputeEngineStub } from "@carbonFootprint/domain/entities/engine/ComputeEngine.stub";
 import { createSyncEngineWithStoredActions } from "@carbonFootprint/domain/usecases/actions/syncEngineWithStoredActions";
-import { initFakeRepositories } from "@common/context/UsecasesContext";
 
 describe("syncEngineWithStoredActions", () => {
-  let repositories: ReturnType<typeof initFakeRepositories>;
+  let computeEngine: ComputeEngineStub;
+  let actionsRepository: ActionsStubRepository;
   let syncEngineWithStoredActions: () => void;
 
   beforeEach(() => {
-    repositories = initFakeRepositories();
-    repositories.computeEngine.setProfile({});
+    computeEngine = new ComputeEngineStub();
+    actionsRepository = new ActionsStubRepository();
     ({ syncEngineWithStoredActions } = createSyncEngineWithStoredActions(
-      repositories.computeEngine,
-      repositories.actionsRepository,
+      computeEngine,
+      actionsRepository,
     ));
   });
 
-  // Actions only depend on the engine situation: a new profile set on the
-  // engine is what makes a synchronization compute again.
-  const changeProfile = (km: number) => {
-    repositories.computeEngine.setProfile({ "transport . voiture . km": km });
+  // The engine computes new actions for each profile it is given.
+  const setProfileWithActions = (actions: Action[]) => {
+    computeEngine.actions = actions;
+    computeEngine.setProfile({});
   };
+
+  const engineActions = () => [
+    new ActionStub("actions . a"),
+    new ActionStub("actions . b"),
+    new ActionStub("actions . c"),
+  ];
+
+  const findStored = (id: string) =>
+    actionsRepository.actions.find((action) => action.id === id);
 
   describe("engine holds no profile yet", () => {
     it("should leave the stored actions untouched", () => {
-      const { computeEngine, actionsRepository } = initFakeRepositories();
       const stored = [new ActionStub("actions . stored")];
       actionsRepository.updateActions(stored);
-      const { syncEngineWithStoredActions: sync } =
-        createSyncEngineWithStoredActions(computeEngine, actionsRepository);
+      computeEngine.actions = engineActions();
 
-      sync();
+      syncEngineWithStoredActions();
 
       expect(actionsRepository.fetchActions()).toBe(stored);
     });
@@ -39,162 +50,119 @@ describe("syncEngineWithStoredActions", () => {
 
   describe("actions store is empty", () => {
     it("should populate the store with the engine's actions", () => {
-      const engineActions = repositories.computeEngine.getActions();
+      setProfileWithActions(engineActions());
 
       syncEngineWithStoredActions();
 
-      expect(repositories.actionsRepository.actions.map((a) => a.id)).toEqual(
-        engineActions.map((a) => a.id),
-      );
+      expect(actionsRepository.actions).toEqual(computeEngine.actions);
     });
   });
 
   describe("actions store is not empty", () => {
     beforeEach(() => {
-      syncEngineWithStoredActions(); // pre-populate store with default profile
+      setProfileWithActions(engineActions());
+      syncEngineWithStoredActions();
     });
 
     describe("profile did not change", () => {
       it("should keep the stored actions as they are", () => {
-        const before = repositories.actionsRepository.actions;
+        const before = actionsRepository.actions;
 
         syncEngineWithStoredActions();
 
-        expect(repositories.actionsRepository.actions).toBe(before);
+        expect(actionsRepository.actions).toBe(before);
       });
     });
 
     describe("profile changed", () => {
       it("should restore each action state independently", () => {
-        const [a, b, c] = repositories.actionsRepository.actions;
+        const [a, b, c] = actionsRepository.actions;
         a.state = "inProgress";
         b.state = "skipped";
-        // c stays "notStarted"
 
-        changeProfile(30000);
+        setProfileWithActions(engineActions());
         syncEngineWithStoredActions();
 
-        const find = (id: string) =>
-          repositories.actionsRepository.actions.find((x) => x.id === id);
-        expect(find(a.id)?.state).toBe("inProgress");
-        expect(find(b.id)?.state).toBe("skipped");
-        expect(find(c.id)?.state).toBe("notStarted");
+        expect(findStored(a.id)?.state).toBe("inProgress");
+        expect(findStored(b.id)?.state).toBe("skipped");
+        expect(findStored(c.id)?.state).toBe("notStarted");
       });
-    });
 
-    it("should recompute savedFootprint from engine, not from store", () => {
-      const target = repositories.actionsRepository.actions[0];
-      const engineFootprint = target.savedFootprint;
-      target.savedFootprint = 999999;
+      it("should recompute savedFootprint from engine, not from store", () => {
+        const [target] = actionsRepository.actions;
+        target.savedFootprint = 999999;
+        const recomputed = engineActions();
+        recomputed[0].savedFootprint = 120;
 
-      changeProfile(30000);
-      syncEngineWithStoredActions();
+        setProfileWithActions(recomputed);
+        syncEngineWithStoredActions();
 
-      const updated = repositories.actionsRepository.actions.find(
-        (a) => a.id === target.id,
-      );
-      expect(updated?.savedFootprint).toBe(engineFootprint);
-    });
+        expect(findStored(target.id)?.savedFootprint).toBe(120);
+      });
 
-    it("should preserve action states when profile changes", () => {
-      const target = repositories.actionsRepository.actions[0];
-      target.state = "inProgress";
+      it("should remove stale actions no longer returned by the engine", () => {
+        const staleId = "actions . fake . obsolete";
+        actionsRepository.actions.push(new ActionStub(staleId));
 
-      changeProfile(30000);
-      syncEngineWithStoredActions();
+        setProfileWithActions(engineActions());
+        syncEngineWithStoredActions();
 
-      const afterSync = repositories.actionsRepository.actions.find(
-        (a) => a.id === target.id,
-      );
-      expect(afterSync).toBeDefined();
-      expect(afterSync?.state).toBe("inProgress");
-    });
+        expect(findStored(staleId)).toBeUndefined();
+      });
 
-    it("should remove stale actions no longer returned by the engine", () => {
-      const staleId = "actions . fake . obsolete";
-      repositories.actionsRepository.actions.push(new ActionStub(staleId));
+      it("should add new model actions to store with notStarted state", () => {
+        const newId = "actions . new";
 
-      changeProfile(30000);
-      syncEngineWithStoredActions();
+        setProfileWithActions([...engineActions(), new ActionStub(newId)]);
+        syncEngineWithStoredActions();
 
-      expect(
-        repositories.actionsRepository.actions.find((a) => a.id === staleId),
-      ).toBeUndefined();
-    });
-
-    it("should add new model actions to store with notStarted state", () => {
-      const [removed, ...rest] = repositories.actionsRepository.actions;
-      repositories.actionsRepository.actions = rest;
-
-      changeProfile(30000);
-      syncEngineWithStoredActions();
-
-      const added = repositories.actionsRepository.actions.find(
-        (a) => a.id === removed.id,
-      );
-      expect(added).toBeDefined();
-      expect(added?.state).toBe("notStarted");
+        expect(findStored(newId)?.state).toBe("notStarted");
+      });
     });
   });
 
   // nosgestesclimat 4.14.4 replaced every action: the ones with a direct
   // equivalent keep the state the user gave them.
   describe("actions stored before the model replaced them", () => {
-    const storeLegacyAction = (state: ActionState) => {
-      const action = repositories.computeEngine
-        .getActions()
-        .find((action) => action.legacyId !== undefined)!;
-      const legacyAction = new ActionStub(action.legacyId!);
-      legacyAction.state = state;
-      repositories.actionsRepository.updateActions([legacyAction]);
-      return action;
-    };
+    const legacyId = "transport . voiture . covoiturage";
+    const replacingAction = () => new ActionStub("actions . new", legacyId);
 
-    beforeEach(() => {
-      // A car driver: the legacy car actions have an equivalent to apply to.
-      repositories.computeEngine.setProfile({
-        "transport . voiture . km": 30000,
-      });
-    });
+    const storeLegacyAction = (id: string, state: ActionState) => {
+      const legacyAction = new ActionStub(id);
+      legacyAction.state = state;
+      actionsRepository.updateActions([legacyAction]);
+    };
 
     it.each<ActionState>(["inProgress", "skipped"])(
       "carries a %s state over to the equivalent action",
       (state) => {
-        const action = storeLegacyAction(state);
+        storeLegacyAction(legacyId, state);
+        setProfileWithActions([replacingAction()]);
 
         syncEngineWithStoredActions();
 
-        expect(
-          repositories.actionsRepository.actions.find((a) => a.id === action.id)
-            ?.state,
-        ).toBe(state);
+        expect(findStored("actions . new")?.state).toBe(state);
       },
     );
 
     it("drops the legacy action itself", () => {
-      const action = storeLegacyAction("inProgress");
+      storeLegacyAction(legacyId, "inProgress");
+      setProfileWithActions([replacingAction()]);
 
       syncEngineWithStoredActions();
 
-      expect(
-        repositories.actionsRepository.actions.find(
-          (a) => a.id === action.legacyId,
-        ),
-      ).toBeUndefined();
+      expect(findStored(legacyId)).toBeUndefined();
     });
 
     it("drops a legacy action without equivalent", () => {
-      const withoutEquivalent = "transport . voiture . réduire taille";
-      expect(Object.values(legacyActionIds)).not.toContain(withoutEquivalent);
-      const legacyAction = new ActionStub(withoutEquivalent);
-      legacyAction.state = "inProgress";
-      repositories.actionsRepository.updateActions([legacyAction]);
+      storeLegacyAction("transport . voiture . réduire taille", "inProgress");
+      setProfileWithActions([replacingAction()]);
 
       syncEngineWithStoredActions();
 
       expect(
-        repositories.actionsRepository.actions.filter(
-          (a) => a.state === "inProgress",
+        actionsRepository.actions.filter(
+          (action) => action.state === "inProgress",
         ),
       ).toEqual([]);
     });
