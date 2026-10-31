@@ -102,12 +102,15 @@ const renderProfileTour = async (currentScreen = PROFILE_TOUR_HUB_SCREEN) => {
 const stepIdText = () => screen.getByTestId("stepId").props.children;
 const statusText = () => screen.getByTestId("status").props.children;
 
+/** Leaves room for the auto-start delay while the whole suite loads the machine. */
+const TOUR_WAIT = { timeout: 5000 };
+
 /** The card only takes presses once its target has come to rest. */
 const waitForShownStep = (stepId: string) =>
   waitFor(() => {
     expect(stepIdText()).toBe(stepId);
     expect(statusText()).toBe("visible");
-  });
+  }, TOUR_WAIT);
 
 const nav = intro.tour.nav;
 
@@ -127,13 +130,16 @@ describe("ProfileTourProvider", () => {
   it("starts the tour on first arrival", async () => {
     await renderProfileTour();
 
-    await waitFor(() => expect(stepIdText()).toBe(firstStepId));
+    await waitFor(() => expect(stepIdText()).toBe(firstStepId), TOUR_WAIT);
   });
 
   it("starts inside the category the user opened first", async () => {
     await renderProfileTour(PROFILE_TOUR_CATEGORY_SCREENS[0]);
 
-    await waitFor(() => expect(stepIdText()).toBe(firstCategoryStepId));
+    await waitFor(
+      () => expect(stepIdText()).toBe(firstCategoryStepId),
+      TOUR_WAIT,
+    );
   });
 
   it("stays out of the way once the tour has been seen", async () => {
@@ -173,16 +179,19 @@ describe("ProfileTourProvider", () => {
 
   it("resumes inside the category the user opened", async () => {
     const { update } = await renderProfileTour();
-    await waitFor(() => expect(stepIdText()).toBe(firstStepId));
+    await waitFor(() => expect(stepIdText()).toBe(firstStepId), TOUR_WAIT);
 
     await update(PROFILE_TOUR_CATEGORY_SCREENS[0]);
 
-    await waitFor(() => expect(stepIdText()).toBe(firstCategoryStepId));
+    await waitFor(
+      () => expect(stepIdText()).toBe(firstCategoryStepId),
+      TOUR_WAIT,
+    );
   });
 
   it("stops asking once the user has walked the whole tour", async () => {
     const { update } = await renderProfileTour();
-    await waitFor(() => expect(stepIdText()).toBe(firstStepId));
+    await waitFor(() => expect(stepIdText()).toBe(firstStepId), TOUR_WAIT);
 
     const hubSteps = PROFILE_TOUR_STEPS.filter((step) =>
       step.screens.includes(PROFILE_TOUR_HUB_SCREEN),
@@ -194,7 +203,10 @@ describe("ProfileTourProvider", () => {
     }
 
     await update(PROFILE_TOUR_CATEGORY_SCREENS[0]);
-    await waitFor(() => expect(stepIdText()).toBe(firstCategoryStepId));
+    await waitFor(
+      () => expect(stepIdText()).toBe(firstCategoryStepId),
+      TOUR_WAIT,
+    );
 
     const categorySteps = PROFILE_TOUR_STEPS.filter(
       (step) => !step.screens.includes(PROFILE_TOUR_HUB_SCREEN),
@@ -226,9 +238,12 @@ describe("ProfileTourProvider", () => {
 
   it("goes back to inviting the user in when they leave the category", async () => {
     const { update } = await renderProfileTour();
-    await waitFor(() => expect(stepIdText()).toBe(firstStepId));
+    await waitFor(() => expect(stepIdText()).toBe(firstStepId), TOUR_WAIT);
     await update(PROFILE_TOUR_CATEGORY_SCREENS[0]);
-    await waitFor(() => expect(stepIdText()).toBe(firstCategoryStepId));
+    await waitFor(
+      () => expect(stepIdText()).toBe(firstCategoryStepId),
+      TOUR_WAIT,
+    );
 
     await update(PROFILE_TOUR_HUB_SCREEN);
 

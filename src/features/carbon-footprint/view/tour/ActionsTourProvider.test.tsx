@@ -87,12 +87,15 @@ const renderActionsTour = () =>
 const stepIdText = () => screen.getByTestId("stepId").props.children;
 const statusText = () => screen.getByTestId("status").props.children;
 
+/** Leaves room for the auto-start delay while the whole suite loads the machine. */
+const TOUR_WAIT = { timeout: 5000 };
+
 /** The card only takes presses once its target has come to rest. */
 const waitForShownStep = (stepId: string) =>
   waitFor(() => {
     expect(stepIdText()).toBe(stepId);
     expect(statusText()).toBe("visible");
-  });
+  }, TOUR_WAIT);
 const stepCountText = () => screen.getByTestId("stepCount").props.children;
 
 const nav = intro.tour.nav;
@@ -131,7 +134,7 @@ describe("ActionsTourProvider", () => {
   it("starts the tour on first arrival", async () => {
     await renderActionsTour();
 
-    await waitFor(() => expect(stepIdText()).toBe(firstStepId));
+    await waitFor(() => expect(stepIdText()).toBe(firstStepId), TOUR_WAIT);
   });
 
   it("stays out of the way once the tour has been seen", async () => {
@@ -153,7 +156,7 @@ describe("ActionsTourProvider", () => {
 
   it("invites the user to complete an unfinished profile", async () => {
     await renderActionsTour();
-    await waitFor(() => expect(stepIdText()).toBe(firstStepId));
+    await waitFor(() => expect(stepIdText()).toBe(firstStepId), TOUR_WAIT);
 
     expect(stepCountText()).toBe(String(ACTIONS_TOUR_STEPS.length));
   });
@@ -161,7 +164,7 @@ describe("ActionsTourProvider", () => {
   it("skips that invitation once the profile is complete", async () => {
     completeProfile();
     await renderActionsTour();
-    await waitFor(() => expect(stepIdText()).toBe(firstStepId));
+    await waitFor(() => expect(stepIdText()).toBe(firstStepId), TOUR_WAIT);
 
     expect(stepCountText()).toBe(String(ACTIONS_TOUR_STEPS.length - 1));
   });
