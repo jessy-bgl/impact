@@ -53,6 +53,38 @@
     "singleSnapshot": {
       "title": "Premier relevé enregistré",
       "subtitle": "Reviens après avoir actualisé ton profil : il faut au moins deux relevés pour tracer une évolution."
+    },
+    "notEnoughDetailedData": "Pas assez de relevés détaillés pour suivre cette catégorie. Un bilan ajouté avec son seul total n'apparaît que dans le total.",
+    "manageButton": "Gérer l'historique",
+    "manage": {
+      "intro": "Tu as fait un bilan carbone ailleurs, par exemple sur une autre app ? Ajoute-le pour retracer ton évolution.",
+      "addButton": "Ajouter un bilan",
+      "imported": "Ajouté",
+      "current": "Actuel",
+      "deleteA11y": "Supprimer le relevé du {{date}}",
+      "deleteTitle": "Supprimer ce relevé ?",
+      "deleteConfirmation": "Le relevé du {{date}} sera retiré de ton historique.",
+      "deleteCancel": "Annuler",
+      "deleteConfirm": "Supprimer"
+    },
+    "add": {
+      "intro": "Les valeurs doivent être saisies en kg de CO2e par an.",
+      "date": "Date du bilan",
+      "pickDate": "Choisir une date",
+      "totalMode": "Total",
+      "detailedMode": "Par catégorie",
+      "footprint": "Empreinte annuelle",
+      "total": "Empreinte totale",
+      "computedTotal": "Total",
+      "inTonnes": "soit {{value}} {{unit}}",
+      "submit": "Ajouter",
+      "errors": {
+        "missingDate": "Choisis la date du bilan.",
+        "invalidValue": "Saisis une empreinte supérieure à 0.",
+        "dateTooRecent": "Choisis une date antérieure à ton dernier relevé.",
+        "dateTaken": "Un relevé existe déjà à cette date.",
+        "profileIncomplete": "Complète ton profil avant d'ajouter un bilan."
+      }
     }
   },
   "categories": {

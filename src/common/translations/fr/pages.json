@@ -35,5 +35,7 @@
   "About": "À propos",
   "Community": "Communauté",
   "Support": "Aide et informations",
-  "AppVersion": "Version de l'application"
+  "AppVersion": "Version de l'application",
+  "HistoryManagement": "Gérer l'historique",
+  "AddHistorySnapshot": "Ajouter un bilan"
 }

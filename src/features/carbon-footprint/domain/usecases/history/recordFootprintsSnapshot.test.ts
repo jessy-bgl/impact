@@ -3,6 +3,7 @@ import { FootprintsHistoryStubRepository } from "@carbonFootprint/data/repositor
 import { ProfileStubRepository } from "@carbonFootprint/data/repositories/profile.stub.repository";
 import { HousingFootprint } from "@carbonFootprint/domain/entities/footprints/HousingFootprint";
 import { TransportFootprint } from "@carbonFootprint/domain/entities/footprints/TransportFootprint";
+import { footprintsOf } from "@carbonFootprint/domain/entities/history/FootprintSnapshot";
 import { profileSections } from "@carbonFootprint/domain/entities/profile/profileSections";
 import { createRecordFootprintsSnapshot } from "@carbonFootprint/domain/usecases/history/recordFootprintsSnapshot";
 import { ClockStub } from "@common/data/clock.stub";
@@ -92,7 +93,7 @@ describe("createRecordFootprintsSnapshot", () => {
       recordFootprintsSnapshot();
 
       expect(historyRepository.history).toHaveLength(1);
-      expect(historyRepository.history[0].footprints.transport).toBe(2900);
+      expect(footprintsOf(historyRepository.history[0])?.transport).toBe(2900);
     });
 
     it("appends a point when a later day has a different footprint", () => {
@@ -137,7 +138,7 @@ describe("createRecordFootprintsSnapshot", () => {
       );
       recordFootprintsSnapshot();
 
-      expect(historyRepository.history[1].footprints).toEqual({
+      expect(footprintsOf(historyRepository.history[1])).toEqual({
         transport: 3100,
         food: 0,
         housing: 3500,

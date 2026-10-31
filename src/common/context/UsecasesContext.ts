@@ -21,6 +21,8 @@ import { createUpdateActionState } from "@carbonFootprint/domain/usecases/action
 import { createComputeAnnualFootprint } from "@carbonFootprint/domain/usecases/footprints/computeAnnualFootprint";
 import { createComputeFrenchAverageFootprint } from "@carbonFootprint/domain/usecases/footprints/computeFrenchAverageFootprint";
 import { createUpdateFootprint } from "@carbonFootprint/domain/usecases/footprints/updateFootprint";
+import { createAddImportedFootprintsSnapshot } from "@carbonFootprint/domain/usecases/history/addImportedFootprintsSnapshot";
+import { createDeleteFootprintsSnapshot } from "@carbonFootprint/domain/usecases/history/deleteFootprintsSnapshot";
 import { createRecordFootprintsSnapshot } from "@carbonFootprint/domain/usecases/history/recordFootprintsSnapshot";
 import { createUpdateShowIntro } from "@carbonFootprint/domain/usecases/intro/updateShowIntro";
 import { createFetchQuestions } from "@carbonFootprint/domain/usecases/profile/fetchQuestions";
@@ -147,6 +149,12 @@ const initUsecases = (repositories: Repositories) => {
     ...createComputeAnnualFootprint(),
     ...createComputeFrenchAverageFootprint(computeEngine),
     ...createUpdateFootprint(footprintsRepository),
+    ...createAddImportedFootprintsSnapshot(
+      clock,
+      profileRepository,
+      footprintsHistoryRepository,
+    ),
+    ...createDeleteFootprintsSnapshot(footprintsHistoryRepository),
     ...createUpdateShowIntro(introRepository),
     ...createSetTheme(settingsRepository),
     ...createGrantAnalyticsConsent(consentRepository, analyticsRepository),

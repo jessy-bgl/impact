@@ -287,4 +287,34 @@ describe("EmissionsHistory", () => {
       expect(screen.getByText(emissions.history.selectHint)).toBeOnTheScreen();
     });
   });
+
+  it("explains why a category has no trend when only imported totals precede today", async () => {
+    await renderHistory(
+      [{ date: "2025-06-01", total: 13000, imported: true }, history[2]],
+      { profileComplete: true },
+    );
+
+    await pickFilter(emissions.categories.transport);
+
+    expect(
+      screen.getByText(emissions.history.notEnoughDetailedData),
+    ).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["a plottable history", history],
+    ["a single snapshot", history.slice(0, 1)],
+  ])("offers to manage the history with %s", async (_, footprintsHistory) => {
+    await renderHistory(footprintsHistory, { profileComplete: true });
+
+    expect(screen.getByText(emissions.history.manageButton)).toBeOnTheScreen();
+  });
+
+  it("offers no history management before tracking has started", async () => {
+    await renderHistory([], { profileComplete: false });
+
+    expect(
+      screen.queryByText(emissions.history.manageButton),
+    ).not.toBeOnTheScreen();
+  });
 });

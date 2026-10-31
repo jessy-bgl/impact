@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import { Emissions } from "@app/pages/Emissions";
 import { Profile } from "@app/pages/Profile";
 
+import { AddHistorySnapshot } from "@carbonFootprint/view/screens/history/manage/AddHistorySnapshot";
+import { HistoryManagement } from "@carbonFootprint/view/screens/history/manage/HistoryManagement";
 import { EverydayThingsProfile } from "@carbonFootprint/view/screens/profile/everyday-things/EverydayThings";
 import { FoodProfile } from "@carbonFootprint/view/screens/profile/food/Food";
 import { HousingProfile } from "@carbonFootprint/view/screens/profile/housing/Housing";
@@ -24,6 +26,8 @@ export type EmissionsStackParamList = {
   HousingProfile: undefined;
   EverydayThingsProfile: undefined;
   SocietalServicesProfile: undefined;
+  HistoryManagement: undefined;
+  AddHistorySnapshot: undefined;
 };
 
 export type EmissionsNavigatorProp =
@@ -87,6 +91,16 @@ export const EmissionsNavigator = () => {
         name="SocietalServicesProfile"
         component={SocietalServicesProfile}
         options={{ title: t("SocietalServices") }}
+      />
+      <EmissionsStack.Screen
+        name="HistoryManagement"
+        component={HistoryManagement}
+        options={{ title: t("HistoryManagement") }}
+      />
+      <EmissionsStack.Screen
+        name="AddHistorySnapshot"
+        component={AddHistorySnapshot}
+        options={{ title: t("AddHistorySnapshot") }}
       />
     </EmissionsStack.Navigator>
   );

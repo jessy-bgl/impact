@@ -4,8 +4,10 @@ import {
 } from "@carbonFootprint/domain/entities/footprints/FootprintViewModel";
 import { FootprintCategory } from "@carbonFootprint/domain/entities/footprints/Footprints";
 import {
-  FootprintSnapshot,
   FootprintsHistory,
+  FootprintSnapshot,
+  footprintsOf,
+  isImported,
   MIN_SNAPSHOTS_FOR_CHART,
   totalOf,
 } from "@carbonFootprint/domain/entities/history/FootprintSnapshot";
@@ -71,7 +73,13 @@ export type HistoryEmptyStateVariant =
 
 export type FootprintsHistoryViewModel = {
   points: HistoryPoint[];
+  /** Counted on the whole history, whatever the filter. */
   hasEnoughData: boolean;
+  /**
+   * Whether the active filter has a trend to draw: an imported total has no
+   * category split, so it drops out under a category filter.
+   */
+  filterHasEnoughData: boolean;
   currentValue: number;
   variation: HistoryVariation | null;
   /**
@@ -82,14 +90,22 @@ export type FootprintsHistoryViewModel = {
   selection: HistorySelection | null;
 };
 
-const valueOf = (snapshot: FootprintSnapshot, filter: HistoryFilter): number =>
-  filter === "all" ? totalOf(snapshot) : snapshot.footprints[filter];
+const valueOf = (
+  snapshot: FootprintSnapshot,
+  filter: HistoryFilter,
+): number | null =>
+  filter === "all"
+    ? totalOf(snapshot)
+    : (footprintsOf(snapshot)?.[filter] ?? null);
 
-const buildBreakdown = (snapshot: FootprintSnapshot): FootprintViewModels =>
-  FootprintCategoryViewModel.forCategories(
-    snapshot.footprints,
-    totalOf(snapshot),
-  );
+const buildBreakdown = (
+  snapshot: FootprintSnapshot,
+): FootprintViewModels | null => {
+  const footprints = footprintsOf(snapshot);
+  return footprints
+    ? FootprintCategoryViewModel.forCategories(footprints, totalOf(snapshot))
+    : null;
+};
 
 const buildVariation = (
   from: HistoryPoint,
@@ -116,18 +132,24 @@ export const buildFootprintsHistoryViewModel = (
   filter: HistoryFilter,
   selectedDate: string | null,
 ): FootprintsHistoryViewModel => {
-  const points: HistoryPoint[] = history.map((snapshot) => ({
+  const plotted = history.flatMap((snapshot) => {
+    const value = valueOf(snapshot, filter);
+    return value === null ? [] : [{ snapshot, value }];
+  });
+  const points: HistoryPoint[] = plotted.map(({ snapshot, value }) => ({
     date: snapshot.date,
-    value: valueOf(snapshot, filter),
+    value,
   }));
 
-  const hasEnoughData = points.length >= MIN_SNAPSHOTS_FOR_CHART;
+  const hasEnoughData = history.length >= MIN_SNAPSHOTS_FOR_CHART;
+  const filterHasEnoughData = points.length >= MIN_SNAPSHOTS_FOR_CHART;
   const latest = points[points.length - 1];
 
-  if (!hasEnoughData)
+  if (!filterHasEnoughData)
     return {
       points,
       hasEnoughData,
+      filterHasEnoughData,
       currentValue: latest?.value ?? 0,
       variation: null,
       selection: null,
@@ -151,7 +173,9 @@ export const buildFootprintsHistoryViewModel = (
           value: points[effectiveIndex].value,
           variation: buildVariation(latest, points[effectiveIndex]),
           breakdown:
-            filter === "all" ? buildBreakdown(history[effectiveIndex]) : null,
+            filter === "all"
+              ? buildBreakdown(plotted[effectiveIndex].snapshot)
+              : null,
         };
 
   const reference = points[effectiveIndex ?? points.length - 2];
@@ -159,8 +183,32 @@ export const buildFootprintsHistoryViewModel = (
   return {
     points,
     hasEnoughData,
+    filterHasEnoughData,
     currentValue: latest.value,
     variation: buildVariation(reference, latest),
     selection,
   };
 };
+
+/** One row of the history management list. */
+type HistoryEntry = {
+  date: string;
+  /** kgCO2e/year. */
+  total: number;
+  imported: boolean;
+  /** The latest entry is the current footprint, so it cannot be deleted. */
+  deletable: boolean;
+};
+
+/** Most recent first. */
+export const buildHistoryEntries = (
+  history: FootprintsHistory,
+): HistoryEntry[] =>
+  history
+    .map((snapshot, index) => ({
+      date: snapshot.date,
+      total: totalOf(snapshot),
+      imported: isImported(snapshot),
+      deletable: index < history.length - 1,
+    }))
+    .reverse();

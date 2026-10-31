@@ -59,6 +59,7 @@
     "react-native-marked": "8.3.2",
     "react-native-pager-view": "8.0.2",
     "react-native-paper": "5.15.3",
+    "react-native-paper-dates": "0.24.1",
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "5.7.0",
     "react-native-screens": "4.26.0",

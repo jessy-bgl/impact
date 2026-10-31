@@ -14,6 +14,7 @@ import {
 } from "@carbonFootprint/view/screens/history/HistoryChart";
 import { HistoryEmptyState } from "@carbonFootprint/view/screens/history/HistoryEmptyState";
 import { HistoryFilterButton } from "@carbonFootprint/view/screens/history/HistoryFilterButton";
+import { HistoryManagementButton } from "@carbonFootprint/view/screens/history/HistoryManagementButton";
 import { HistorySelectionCard } from "@carbonFootprint/view/screens/history/HistorySelectionCard";
 import { HistoryVariationCard } from "@carbonFootprint/view/screens/history/HistoryVariationCard";
 
@@ -35,6 +36,7 @@ export const EmissionsHistoryContent = ({ source, header }: Props) => {
   const {
     points,
     hasEnoughData,
+    filterHasEnoughData,
     currentValue,
     variation,
     selection,
@@ -67,52 +69,69 @@ export const EmissionsHistoryContent = ({ source, header }: Props) => {
         <HistoryFilterButton filter={filter} onSelect={selectFilter} />
       </View>
 
-      <View style={{ alignItems: "center" }}>
-        <HistoryChart
-          points={points}
-          filter={filter}
-          selectedDate={selection?.date ?? null}
-          onSelectPoint={togglePoint}
-        />
-      </View>
-
-      <View
-        style={{
-          width: "100%",
-          maxWidth: maxHistoryContentWidth,
-          alignSelf: "center",
-        }}
-      >
-        {/* A selected point tells the whole story on its own: its value, how
-                today compares to it and — under the total filter — its category
-                split. The current-value card would only repeat half of it. */}
-        {selection ? (
-          <HistorySelectionCard
-            {...selection}
-            onClearSelection={clearSelection}
-          />
-        ) : (
-          variation && (
-            <HistoryVariationCard
-              currentValue={currentValue}
-              variation={variation}
+      {filterHasEnoughData ? (
+        <>
+          <View style={{ alignItems: "center" }}>
+            <HistoryChart
+              points={points}
+              filter={filter}
+              selectedDate={selection?.date ?? null}
+              onSelectPoint={togglePoint}
             />
-          )
-        )}
-      </View>
+          </View>
 
-      {!selection && (
+          <View
+            style={{
+              width: "100%",
+              maxWidth: maxHistoryContentWidth,
+              alignSelf: "center",
+            }}
+          >
+            {/* A selected point tells the whole story on its own: its value, how
+                    today compares to it and — under the total filter — its category
+                    split. The current-value card would only repeat half of it. */}
+            {selection ? (
+              <HistorySelectionCard
+                {...selection}
+                onClearSelection={clearSelection}
+              />
+            ) : (
+              variation && (
+                <HistoryVariationCard
+                  currentValue={currentValue}
+                  variation={variation}
+                />
+              )
+            )}
+          </View>
+
+          {!selection && (
+            <Text
+              variant="bodySmall"
+              style={{
+                textAlign: "center",
+                color: colors.onSurfaceVariant,
+                paddingHorizontal: 32,
+              }}
+            >
+              {t("history.selectHint")}
+            </Text>
+          )}
+        </>
+      ) : (
         <Text
-          variant="bodySmall"
+          variant="bodyMedium"
           style={{
             textAlign: "center",
             color: colors.onSurfaceVariant,
             paddingHorizontal: 32,
           }}
         >
-          {t("history.selectHint")}
+          {t("history.notEnoughDetailedData")}
         </Text>
       )}
+
+      <HistoryManagementButton />
     </ScrollView>
   ) : (
     <View style={{ flex: 1, paddingTop: 16 }}>

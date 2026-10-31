@@ -9,6 +9,7 @@ import {
   profileSections,
 } from "@carbonFootprint/domain/entities/profile/profileSections";
 import { TransportFootprint } from "@carbonFootprint/domain/entities/footprints/TransportFootprint";
+import { footprintsOf } from "@carbonFootprint/domain/entities/history/FootprintSnapshot";
 import { createRecordFootprintsSnapshot } from "@carbonFootprint/domain/usecases/history/recordFootprintsSnapshot";
 import { createSyncFootprintsProfileWithEngine } from "@carbonFootprint/domain/usecases/profile/syncFootprintsProfileWithEngine";
 import { ClockStub } from "@common/data/clock.stub";
@@ -112,7 +113,7 @@ describe("syncFootprintsProfileWithEngine", () => {
       await syncFootprintsProfileWithEngine();
 
       expect(historyStub.history).toHaveLength(1);
-      expect(historyStub.history[0].footprints.transport).toBe(
+      expect(footprintsOf(historyStub.history[0])?.transport).toBe(
         engineStub.transportFootprint.annualFootprint,
       );
     });

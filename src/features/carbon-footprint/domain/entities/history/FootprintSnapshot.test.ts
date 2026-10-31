@@ -6,8 +6,12 @@ import { SocietalServicesFootprint } from "@carbonFootprint/domain/entities/foot
 import { TransportFootprint } from "@carbonFootprint/domain/entities/footprints/TransportFootprint";
 import {
   buildSnapshot,
-  FootprintSnapshot,
+  deleteSnapshot,
+  FootprintsHistory,
+  footprintsOf,
   haveSameFootprints,
+  insertImportedSnapshot,
+  lastImportableDay,
   parseDayKey,
   toDayKey,
   totalOf,
@@ -21,7 +25,7 @@ const snapshot = (
   housing = 0,
   everydayThings = 0,
   societalServices = 0,
-): FootprintSnapshot => ({
+) => ({
   date,
   footprints: {
     transport,
@@ -68,11 +72,38 @@ describe("parseDayKey", () => {
   });
 });
 
+const importedTotal = (date: string, total: number) => ({
+  date,
+  total,
+  imported: true as const,
+});
+
+const importedDetail = (date: string, transport: number) => ({
+  ...snapshot(date, transport),
+  imported: true as const,
+});
+
 describe("totalOf", () => {
   it("sums every category", () => {
     expect(totalOf(snapshot("2026-03-12", 3100, 2400, 3500, 1200, 1500))).toBe(
       11700,
     );
+  });
+
+  it("reads the total of an imported total-only snapshot", () => {
+    expect(totalOf(importedTotal("2025-06-01", 9200))).toBe(9200);
+  });
+});
+
+describe("footprintsOf", () => {
+  it("returns the category split of a detailed snapshot", () => {
+    expect(footprintsOf(snapshot("2026-03-12", 100))).toEqual(
+      snapshot("2026-03-12", 100).footprints,
+    );
+  });
+
+  it("returns null for an imported total-only snapshot", () => {
+    expect(footprintsOf(importedTotal("2025-06-01", 9200))).toBeNull();
   });
 });
 
@@ -184,5 +215,134 @@ describe("upsertSnapshot", () => {
     upsertSnapshot(history, snapshot("2026-05-14", 90));
 
     expect(history).toEqual([snapshot("2026-03-12", 100)]);
+  });
+});
+
+describe("upsertSnapshot after an import", () => {
+  it("appends a recorded snapshot even when it matches an imported one", () => {
+    const history = [importedDetail("2025-06-01", 100)];
+
+    expect(upsertSnapshot(history, snapshot("2026-03-12", 100))).toEqual([
+      importedDetail("2025-06-01", 100),
+      snapshot("2026-03-12", 100),
+    ]);
+  });
+});
+
+describe("lastImportableDay", () => {
+  it("is the day before the latest entry", () => {
+    const history = [snapshot("2026-03-12", 100), snapshot("2026-05-14", 90)];
+
+    expect(lastImportableDay(history, "2026-08-18")).toBe("2026-05-13");
+  });
+
+  it("is yesterday on an empty history", () => {
+    expect(lastImportableDay([], "2026-03-01")).toBe("2026-02-28");
+  });
+});
+
+describe("insertImportedSnapshot", () => {
+  const today = "2026-08-18";
+  const history: FootprintsHistory = [
+    snapshot("2026-03-12", 100),
+    snapshot("2026-05-14", 90),
+  ];
+
+  it.each([
+    ["before every entry", "2025-06-01", 0],
+    ["between two entries", "2026-04-01", 1],
+  ])("inserts a total %s, keeping the history sorted", (_, date, index) => {
+    const result = insertImportedSnapshot(
+      history,
+      { date, total: 9200 },
+      today,
+    );
+
+    expect(result).toEqual({
+      history: [
+        ...history.slice(0, index),
+        importedTotal(date, 9200),
+        ...history.slice(index),
+      ],
+    });
+  });
+
+  it("appends to an empty history", () => {
+    expect(
+      insertImportedSnapshot([], { date: "2026-08-17", total: 9200 }, today),
+    ).toEqual({ history: [importedTotal("2026-08-17", 9200)] });
+  });
+
+  it("stores a detailed import with rounded categories", () => {
+    const { footprints } = snapshot("2025-06-01", 3100.4, 2399.6, 0, 0, 0);
+
+    expect(
+      insertImportedSnapshot(
+        history,
+        { date: "2025-06-01", footprints },
+        today,
+      ),
+    ).toEqual({
+      history: [
+        {
+          ...snapshot("2025-06-01", 3100, 2400),
+          imported: true,
+        },
+        ...history,
+      ],
+    });
+  });
+
+  it.each([
+    ["the latest entry's day", "2026-05-14"],
+    ["a day after the latest entry", "2026-06-01"],
+  ])("refuses %s", (_, date) => {
+    expect(
+      insertImportedSnapshot(history, { date, total: 9200 }, today),
+    ).toEqual({ error: "dateTooRecent" });
+  });
+
+  it("refuses a day that already has an entry", () => {
+    expect(
+      insertImportedSnapshot(
+        history,
+        { date: "2026-03-12", total: 9200 },
+        today,
+      ),
+    ).toEqual({ error: "dateTaken" });
+  });
+
+  it.each([
+    ["a zero total", { total: 0 }],
+    ["a negative total", { total: -1 }],
+    ["a non-finite total", { total: Number.NaN }],
+    ["all-zero categories", { footprints: snapshot("", 0).footprints }],
+    ["a negative category", { footprints: snapshot("", 100, -1).footprints }],
+  ])("refuses %s", (_, values) => {
+    expect(
+      insertImportedSnapshot(history, { date: "2025-06-01", ...values }, today),
+    ).toEqual({ error: "invalidValue" });
+  });
+});
+
+describe("deleteSnapshot", () => {
+  const history: FootprintsHistory = [
+    importedTotal("2025-06-01", 9200),
+    snapshot("2026-03-12", 100),
+    snapshot("2026-05-14", 90),
+  ];
+
+  it.each(["2025-06-01", "2026-03-12"])("removes the entry of %s", (date) => {
+    expect(deleteSnapshot(history, date)).toEqual(
+      history.filter((entry) => entry.date !== date),
+    );
+  });
+
+  it("keeps the latest entry, the current footprint", () => {
+    expect(deleteSnapshot(history, "2026-05-14")).toBeNull();
+  });
+
+  it("has nothing to delete for an unknown date", () => {
+    expect(deleteSnapshot(history, "2026-04-01")).toBeNull();
   });
 });

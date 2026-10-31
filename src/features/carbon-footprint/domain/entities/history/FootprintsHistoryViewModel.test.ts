@@ -4,6 +4,7 @@ import {
 } from "@carbonFootprint/domain/entities/history/FootprintSnapshot";
 import {
   buildFootprintsHistoryViewModel,
+  buildHistoryEntries,
   HISTORY_DELTA_PRECISION_KG,
 } from "@carbonFootprint/domain/entities/history/FootprintsHistoryViewModel";
 
@@ -203,6 +204,59 @@ describe("buildFootprintsHistoryViewModel", () => {
     });
   });
 
+  describe("imported total", () => {
+    const withImport: FootprintSnapshot[] = [
+      { date: "2025-06-01", total: 13000, imported: true },
+      ...history,
+    ];
+
+    it("is plotted under the total filter", () => {
+      expect(
+        buildFootprintsHistoryViewModel(withImport, "all", null).points[0],
+      ).toEqual({ date: "2025-06-01", value: 13000 });
+    });
+
+    it("drops out under a category filter", () => {
+      expect(
+        buildFootprintsHistoryViewModel(withImport, "transport", null).points,
+      ).toHaveLength(history.length);
+    });
+
+    it("has no split to show when selected", () => {
+      const { selection } = buildFootprintsHistoryViewModel(
+        withImport,
+        "all",
+        "2025-06-01",
+      );
+
+      expect(selection).toMatchObject({ date: "2025-06-01", breakdown: null });
+    });
+
+    it("selects the right point once the import is filtered out", () => {
+      const { selection } = buildFootprintsHistoryViewModel(
+        withImport,
+        "transport",
+        "2026-03-12",
+      );
+
+      expect(selection).toMatchObject({ date: "2026-03-12", value: 3100 });
+    });
+
+    it("leaves a category filter without a trend, yet the history has one", () => {
+      const viewModel = buildFootprintsHistoryViewModel(
+        [withImport[0], history[0]],
+        "transport",
+        null,
+      );
+
+      expect(viewModel).toMatchObject({
+        hasEnoughData: true,
+        filterHasEnoughData: false,
+        variation: null,
+      });
+    });
+  });
+
   describe("trend", () => {
     // The percentage is always relative to the reference point, so the same
     // 50 kg move reads differently depending on which way it goes.
@@ -256,5 +310,20 @@ describe("buildFootprintsHistoryViewModel", () => {
         });
       },
     );
+  });
+});
+
+describe("buildHistoryEntries", () => {
+  it("lists the most recent first, the current footprint not deletable", () => {
+    expect(
+      buildHistoryEntries([
+        { date: "2025-06-01", total: 13000, imported: true },
+        ...history.slice(0, 2),
+      ]),
+    ).toEqual([
+      { date: "2026-05-14", total: 10900, imported: false, deletable: false },
+      { date: "2026-03-12", total: 11700, imported: false, deletable: true },
+      { date: "2025-06-01", total: 13000, imported: true, deletable: true },
+    ]);
   });
 });
