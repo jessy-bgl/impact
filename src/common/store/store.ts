@@ -13,6 +13,7 @@ import { FootprintsHistory } from "@carbonFootprint/domain/entities/history/Foot
 import { Profile } from "@carbonFootprint/domain/entities/profile/Profile";
 import { defaultAppStoreValues } from "@common/store/storeDefaultValues";
 import { AnalyticsConsent } from "@consent/domain/entities/Consent";
+import { ReminderSettings } from "@reminders/domain/entities/ReminderSettings";
 
 export type ThemeMode = "light" | "dark" | "auto";
 
@@ -41,6 +42,7 @@ export type AppStore = {
   footprintsHistory: FootprintsHistory;
   actions: Action[];
   analyticsConsent: AnalyticsConsent;
+  reminders: ReminderSettings;
 };
 
 export const defaultAppStore = (): AppStore => defaultAppStoreValues;

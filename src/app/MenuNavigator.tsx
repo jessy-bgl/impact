@@ -8,10 +8,12 @@ import { DataPolicy } from "@app/pages/DataPolicy";
 import { Menu } from "@app/pages/Menu";
 import { Sources } from "@app/pages/Sources";
 import { ThemeSetting } from "@app/pages/ThemeSetting";
+import { RemindersSetting } from "@reminders/view/screens/RemindersSetting";
 
 type MenuStackParamList = {
   MenuHome: undefined;
   ThemeSetting: undefined;
+  RemindersSetting: undefined;
   DataPolicy: undefined;
   Sources: undefined;
 };
@@ -34,6 +36,11 @@ export const MenuNavigator = () => {
         name="ThemeSetting"
         component={ThemeSetting}
         options={{ title: t("Theme") }}
+      />
+      <MenuStack.Screen
+        name="RemindersSetting"
+        component={RemindersSetting}
+        options={{ title: t("Reminders") }}
       />
       <MenuStack.Screen
         name="DataPolicy"

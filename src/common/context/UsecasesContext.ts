@@ -42,6 +42,13 @@ import { ConsentRepository } from "@consent/domain/repositories/consent.reposito
 import { createCaptureAnalyticsEvent } from "@consent/domain/usecases/captureAnalyticsEvent";
 import { createGrantAnalyticsConsent } from "@consent/domain/usecases/grantAnalyticsConsent";
 import { createRevokeAnalyticsConsent } from "@consent/domain/usecases/revokeAnalyticsConsent";
+import { NotificationsExpoRepository } from "@reminders/data/repositories/notifications.expo.repository";
+import { NotificationsStubRepository } from "@reminders/data/repositories/notifications.stub.repository";
+import { ReminderSettingsStoreRepository } from "@reminders/data/repositories/reminderSettings.store.repository";
+import { NotificationsRepository } from "@reminders/domain/repositories/notifications.repository";
+import { ReminderSettingsRepository } from "@reminders/domain/repositories/reminderSettings.repository";
+import { createRescheduleReminders } from "@reminders/domain/usecases/rescheduleReminders";
+import { createUpdateReminderSettings } from "@reminders/domain/usecases/updateReminderSettings";
 import { AppDataStoreRepository } from "@settings/data/repositories/appData.store.repository";
 import { SettingsStoreRepository } from "@settings/data/repositories/settings.store.repository";
 import { AppDataRepository } from "@settings/domain/repositories/appData.repository";
@@ -62,6 +69,8 @@ export interface Repositories {
   consentRepository: ConsentRepository;
   analyticsRepository: AnalyticsRepository;
   appDataRepository: AppDataRepository;
+  reminderSettingsRepository: ReminderSettingsRepository;
+  notificationsRepository: NotificationsRepository;
 }
 
 const initRealRepositories = () => ({
@@ -79,6 +88,8 @@ const initRealRepositories = () => ({
   consentRepository: new ConsentStoreRepository(useAppStore),
   analyticsRepository: new AnalyticsPostHogRepository(),
   appDataRepository: new AppDataStoreRepository(useAppStore),
+  reminderSettingsRepository: new ReminderSettingsStoreRepository(useAppStore),
+  notificationsRepository: new NotificationsExpoRepository(),
 });
 
 export const initFakeRepositories = () => ({
@@ -96,6 +107,8 @@ export const initFakeRepositories = () => ({
   consentRepository: new ConsentStubRepository(),
   analyticsRepository: new AnalyticsStubRepository(),
   appDataRepository: new AppDataStoreRepository(useAppStore),
+  reminderSettingsRepository: new ReminderSettingsStoreRepository(useAppStore),
+  notificationsRepository: new NotificationsStubRepository(),
 });
 
 const repositories: Repositories = isTestMode
@@ -116,6 +129,8 @@ const initUsecases = (repositories: Repositories) => {
     consentRepository,
     analyticsRepository,
     appDataRepository,
+    reminderSettingsRepository,
+    notificationsRepository,
   } = repositories;
 
   // Built first, and kept out of the usecases: only the engine sync records a
@@ -135,8 +150,13 @@ const initUsecases = (repositories: Repositories) => {
       recordFootprintsSnapshot,
     );
 
+  const { captureAnalyticsEvent } = createCaptureAnalyticsEvent(
+    consentRepository,
+    analyticsRepository,
+  );
+
   return {
-    ...createUpdateActionState(actionsRepository),
+    ...createUpdateActionState(clock, actionsRepository),
     ...createSyncEngineWithStoredActions(computeEngine, actionsRepository),
     ...createFetchActionContent(actionContentsRepository),
     ...createFetchQuestions(computeEngine),
@@ -159,8 +179,20 @@ const initUsecases = (repositories: Repositories) => {
     ...createSetTheme(settingsRepository),
     ...createGrantAnalyticsConsent(consentRepository, analyticsRepository),
     ...createRevokeAnalyticsConsent(consentRepository, analyticsRepository),
-    ...createCaptureAnalyticsEvent(consentRepository, analyticsRepository),
+    captureAnalyticsEvent,
     ...createClearLocalData(appDataRepository, syncFootprintsProfileWithEngine),
+    ...createUpdateReminderSettings(
+      reminderSettingsRepository,
+      notificationsRepository,
+      captureAnalyticsEvent,
+    ),
+    ...createRescheduleReminders(
+      clock,
+      reminderSettingsRepository,
+      actionsRepository,
+      footprintsHistoryRepository,
+      notificationsRepository,
+    ),
   };
 };
 

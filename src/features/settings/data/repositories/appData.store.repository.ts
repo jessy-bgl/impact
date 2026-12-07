@@ -6,10 +6,17 @@ export class AppDataStoreRepository implements AppDataRepository {
   constructor(private store: typeof useAppStore) {}
 
   clearLocalData(): void {
-    const { analyticsConsent, shouldShowIntro, theme } = this.store.getState();
+    const { analyticsConsent, shouldShowIntro, theme, reminders } =
+      this.store.getState();
 
     this.store.setState(
-      { ...defaultAppStore(), analyticsConsent, shouldShowIntro, theme },
+      {
+        ...defaultAppStore(),
+        analyticsConsent,
+        shouldShowIntro,
+        theme,
+        reminders,
+      },
       true,
     );
   }

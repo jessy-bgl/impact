@@ -25,6 +25,8 @@ export abstract class Action {
   savedFootprint: number;
   /** Id the action was stored under before the model renamed it in v4.14.4. */
   legacyId?: string;
+  /** Local day (`YYYY-MM-DD`) the action was last put in progress. */
+  startedAt?: string;
   doneBy?: ActionDoneBy;
 
   constructor({
@@ -59,6 +61,7 @@ export abstract class Action {
 
   restoreState(action: Action): void {
     this.state = action.state;
+    this.startedAt = action.startedAt;
     this.doneBy = action.doneBy;
   }
 }

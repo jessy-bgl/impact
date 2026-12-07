@@ -4,11 +4,12 @@ import {
   useNavigationContainerRef,
 } from "@react-navigation/native";
 import { NavigationBar } from "expo-navigation-bar";
+import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import "intl-pluralrules";
 import { PostHogErrorBoundary, PostHogProvider } from "posthog-react-native";
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -29,9 +30,20 @@ import { useAppStore } from "@common/store/useStore";
 import { setCurrentScreen } from "@common/tour/currentScreen";
 import "@common/translations/i18n";
 import { ConsentScreen } from "@consent/view/screens/ConsentScreen";
+import { useReminderNavigation } from "@reminders/view/hooks/useReminderNavigation";
+import { useReminderScheduling } from "@reminders/view/hooks/useReminderScheduling";
 import "../../logger.config";
 
 SplashScreen.preventAutoHideAsync();
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 const App = () => {
   const { initialState, isReady } = useApp();
@@ -46,6 +58,15 @@ const App = () => {
 
   const navigationRef = useNavigationContainerRef<AppTabParamList>();
   const routeNameRef = useRef<string | undefined>(undefined);
+  const [isNavigationReady, setIsNavigationReady] = useState(false);
+
+  useReminderScheduling();
+  useReminderNavigation(
+    navigationRef,
+    isNavigationReady &&
+      !shouldShowAppIntro &&
+      analyticsConsentState !== "unset",
+  );
 
   // Follows the route on display. It drives the guided tours, which keep
   // working when analytics are refused. @react-navigation/native v7 no longer
@@ -106,7 +127,10 @@ const App = () => {
               ref={navigationRef}
               theme={theme}
               initialState={initialState}
-              onReady={handleScreenChange}
+              onReady={() => {
+                setIsNavigationReady(true);
+                handleScreenChange();
+              }}
               onStateChange={(state) => {
                 AsyncStorage.setItem(PERSISTENCE_KEY, JSON.stringify(state));
                 handleScreenChange();

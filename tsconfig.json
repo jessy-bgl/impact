@@ -10,7 +10,8 @@
       "@assets/*": ["./assets/*"],
       "@carbonFootprint/*": ["./src/features/carbon-footprint/*"],
       "@settings/*": ["./src/features/settings/*"],
-      "@consent/*": ["./src/features/consent/*"]
+      "@consent/*": ["./src/features/consent/*"],
+      "@reminders/*": ["./src/features/reminders/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"]

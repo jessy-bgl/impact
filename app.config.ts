@@ -24,6 +24,7 @@ const config: ExpoConfig = {
     "expo-image",
     "expo-status-bar",
     "expo-web-browser",
+    "expo-notifications",
     [
       "expo-splash-screen",
       {

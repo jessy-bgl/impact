@@ -1,5 +1,6 @@
 import { AdemeComputeEngine } from "@carbonFootprint/domain/entities/engine/AdemeComputeEngine";
 import { AppStore } from "@common/store/store";
+import { defaultReminderSettings } from "@reminders/domain/entities/ReminderSettings";
 
 const ademeComputeEngine = new AdemeComputeEngine();
 
@@ -66,4 +67,5 @@ export const defaultAppStoreValues: AppStore = {
     decidedAt: null,
     policyVersion: null,
   },
+  reminders: defaultReminderSettings,
 };

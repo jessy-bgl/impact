@@ -31,6 +31,13 @@ export const Menu = () => {
           right={(props) => <List.Icon {...props} icon="chevron-right" />}
           onPress={() => navigation.navigate("ThemeSetting")}
         />
+        <List.Item
+          title={t("Reminders")}
+          description={t("RemindersDescription")}
+          left={(props) => <List.Icon {...props} icon="bell-outline" />}
+          right={(props) => <List.Icon {...props} icon="chevron-right" />}
+          onPress={() => navigation.navigate("RemindersSetting")}
+        />
       </List.Section>
 
       <Divider />

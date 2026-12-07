@@ -89,6 +89,17 @@ describe("syncEngineWithStoredActions", () => {
         expect(findStored(c.id)?.state).toBe("notStarted");
       });
 
+      it("should keep the day an action was put in progress", () => {
+        const [a] = actionsRepository.actions;
+        a.state = "inProgress";
+        a.startedAt = "2026-01-05";
+
+        setProfileWithActions(engineActions());
+        syncEngineWithStoredActions();
+
+        expect(findStored(a.id)?.startedAt).toBe("2026-01-05");
+      });
+
       it("should recompute savedFootprint from engine, not from store", () => {
         const [target] = actionsRepository.actions;
         target.savedFootprint = 999999;
@@ -191,6 +202,7 @@ describe("syncEngineWithStoredActions", () => {
       const done = new ActionStub("actions . a");
       done.state = "done";
       done.doneBy = doneBy;
+      done.startedAt = "2026-01-05";
       actionsRepository.updateActions([done]);
       setProfileWithActions(engineActions());
     };
@@ -203,6 +215,7 @@ describe("syncEngineWithStoredActions", () => {
       expect(findStored("actions . a")).toMatchObject({
         state: "inProgress",
         doneBy: undefined,
+        startedAt: "2026-01-05",
       });
     });
 

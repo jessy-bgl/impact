@@ -1,0 +1,37 @@
+{
+  "channel": "Rappels",
+  "description": "Reçois une notification pour garder ton bilan à jour et suivre tes actions.",
+  "footprint": {
+    "title": "Mettre à jour mon bilan",
+    "description": "Après mon dernier bilan, puis à nouveau tant qu'il n'est pas mis à jour.",
+    "interval_one": "{{count}} mois",
+    "interval_other": "{{count}} mois",
+    "yearly": "1 an"
+  },
+  "actions": {
+    "title": "Suivre mes actions en cours",
+    "description": "Pour chaque action en cours, au plus un rappel par jour.",
+    "interval_one": "{{count}} sem.",
+    "interval_other": "{{count}} sem.",
+    "yearly": "1 an"
+  },
+  "time": {
+    "title": "Heure des rappels"
+  },
+  "permissionDenied": {
+    "message": "Les notifications sont désactivées pour Impact. Autorise-les dans les réglages du téléphone pour recevoir tes rappels.",
+    "openSettings": "Ouvrir les réglages"
+  },
+  "notifications": {
+    "footprint": {
+      "title": "Ton bilan carbone a changé ?",
+      "body_one": "Ton dernier bilan date d'il y a {{count}} mois. Quelques minutes suffisent pour le mettre à jour.",
+      "body_other": "Ton dernier bilan date d'il y a {{count}} mois. Quelques minutes suffisent pour le mettre à jour."
+    },
+    "action": {
+      "title": "Où en es-tu ?",
+      "body_one": "« {{label}} » est en cours depuis {{count}} semaine.",
+      "body_other": "« {{label}} » est en cours depuis {{count}} semaines."
+    }
+  }
+}

@@ -5,6 +5,7 @@ import everydayThings from "./fr/everydayThings.json";
 import intro from "./fr/intro.json";
 import menu from "./fr/menu.json";
 import pages from "./fr/pages.json";
+import reminders from "./fr/reminders.json";
 import societalServices from "./fr/societalServices.json";
 
 export {
@@ -15,5 +16,6 @@ export {
   intro,
   menu,
   pages,
+  reminders,
   societalServices,
 };
