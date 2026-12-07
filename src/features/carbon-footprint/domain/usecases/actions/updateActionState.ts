@@ -12,6 +12,7 @@ export const createUpdateActionState = (
     const actionToUpdate = storedActions.find((a) => a.id === actionId);
     if (!actionToUpdate) return;
     actionToUpdate.state = state;
+    actionToUpdate.doneBy = state === "done" ? "user" : undefined;
     actionsRepository.updateActions([...storedActions]);
   };
 

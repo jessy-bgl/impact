@@ -1,12 +1,19 @@
 import { FootprintCategory } from "@carbonFootprint/domain/entities/footprints/Footprints";
 
-export type ActionState = "notStarted" | "inProgress" | "skipped";
+export type ActionState = "notStarted" | "inProgress" | "done" | "skipped";
 
 export const actionStates: ActionState[] = [
   "notStarted",
   "inProgress",
+  "done",
   "skipped",
 ];
+
+/**
+ * `footprint`: the model stopped proposing it after a footprint update, while
+ * it was in progress. `user`: marked done by the user.
+ */
+export type ActionDoneBy = "footprint" | "user";
 
 export type ActionCategory = FootprintCategory;
 
@@ -18,6 +25,7 @@ export abstract class Action {
   savedFootprint: number;
   /** Id the action was stored under before the model renamed it in v4.14.4. */
   legacyId?: string;
+  doneBy?: ActionDoneBy;
 
   constructor({
     id,
@@ -51,6 +59,7 @@ export abstract class Action {
 
   restoreState(action: Action): void {
     this.state = action.state;
+    this.doneBy = action.doneBy;
   }
 }
 

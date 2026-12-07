@@ -21,7 +21,10 @@ export const createSyncEngineWithStoredActions = (
     const actions = computeEngine.getActions();
     const storedActions = actionsRepository.fetchActions();
     _restoreActionStates(actions, storedActions);
-    actionsRepository.updateActions([...actions]);
+    actionsRepository.updateActions([
+      ...actions,
+      ..._doneActionsNoLongerProposed(actions, storedActions),
+    ]);
     syncedProfile = profile;
   };
 
@@ -30,9 +33,35 @@ export const createSyncEngineWithStoredActions = (
       const storedAction = storedActions.find((storedAction) =>
         action.isStoredAs(storedAction),
       );
-      if (storedAction) action.restoreState(storedAction);
+      if (!storedAction) return;
+      action.restoreState(storedAction);
+      // Proposed again: the answers no longer show it done.
+      if (action.state === "done" && action.doneBy === "footprint") {
+        action.state = "inProgress";
+        action.doneBy = undefined;
+      }
     });
   };
+
+  // The model stops proposing an action the user already does: one in
+  // progress then becomes done, with the savings it was last computed with.
+  const _doneActionsNoLongerProposed = (
+    actions: Action[],
+    storedActions: Action[],
+  ): Action[] =>
+    storedActions
+      .filter(
+        (storedAction) =>
+          (storedAction.state === "inProgress" ||
+            storedAction.state === "done") &&
+          !actions.some((action) => action.isStoredAs(storedAction)) &&
+          computeEngine.hasAction(storedAction.id),
+      )
+      .map((storedAction) => {
+        storedAction.doneBy ??= "footprint";
+        storedAction.state = "done";
+        return storedAction;
+      });
 
   return { syncEngineWithStoredActions };
 };

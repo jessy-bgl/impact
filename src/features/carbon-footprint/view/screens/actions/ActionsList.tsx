@@ -1,19 +1,22 @@
 import { useIsFocused } from "@react-navigation/native";
-import { Image } from "expo-image";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, View, useWindowDimensions } from "react-native";
-import { ActivityIndicator, Text } from "react-native-paper";
+import { ActivityIndicator, Icon, Text, useTheme } from "react-native-paper";
 
 import {
   Action,
   ActionState,
 } from "@carbonFootprint/domain/entities/action/Action";
 import { ACTIONS_TOUR_STEP_IDS } from "@carbonFootprint/domain/entities/tour/actionsTour";
-import { useActionsInState } from "@carbonFootprint/domain/hooks/useActions";
+import {
+  useActionsInState,
+  useDoneSavings,
+} from "@carbonFootprint/domain/hooks/useActions";
 import { ActionCard } from "@carbonFootprint/view/screens/actions/ActionCard";
+import { ActionsEmptyState } from "@carbonFootprint/view/screens/actions/ActionsEmptyState";
 import { useTourStepEffect } from "@common/tour/useTourStepEffect";
-import { getImageAsset } from "@common/utils/imageAssets";
+import { formatTonnes } from "@common/utils/formatTonnes";
 
 const maxCardWidth = 300;
 const listPadding = 10;
@@ -62,16 +65,7 @@ export const ActionsList = ({ state, isLoading, changeActionState }: Props) => {
     );
   }
 
-  if (actions.length === 0)
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Image
-          source={getImageAsset("empty_box")}
-          style={{ height: 50, width: 50 }}
-        />
-        <Text>{t(`noAction.${state}`)}</Text>
-      </View>
-    );
+  if (actions.length === 0) return <ActionsEmptyState state={state} />;
 
   const renderActionCardItem = ({
     item: action,
@@ -100,6 +94,9 @@ export const ActionsList = ({ state, isLoading, changeActionState }: Props) => {
         columns > 1 ? { gap: cardGap, justifyContent: "center" } : undefined
       }
       data={actions}
+      ListHeaderComponent={
+        state === "done" ? <DoneSummary count={actions.length} /> : null
+      }
       renderItem={renderActionCardItem}
       keyExtractor={(action) => action.id.toString()}
       showsVerticalScrollIndicator={false}
@@ -109,5 +106,26 @@ export const ActionsList = ({ state, isLoading, changeActionState }: Props) => {
         gap: cardGap,
       }}
     />
+  );
+};
+
+const DoneSummary = ({ count }: { count: number }) => {
+  const { t } = useTranslation("actions");
+
+  const { colors } = useTheme();
+
+  const doneSavings = useDoneSavings();
+  if (doneSavings === 0) return null;
+
+  return (
+    <View
+      style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+      accessible
+    >
+      <Icon source="check-circle" size={20} color={colors.primary} />
+      <Text variant="titleSmall" style={{ color: colors.primary, flex: 1 }}>
+        {t("doneSummary", { tonnes: formatTonnes(doneSavings), count })}
+      </Text>
+    </View>
   );
 };

@@ -2,11 +2,13 @@ import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { PropsWithChildren, useContext } from "react";
 
 import { ActionsStubRepository } from "@carbonFootprint/data/repositories/actions.stub.repository";
+import { ActionState } from "@carbonFootprint/domain/entities/action/Action";
 import { ActionStub } from "@carbonFootprint/domain/entities/action/Action.stub";
 import { ComputeEngineStub } from "@carbonFootprint/domain/entities/engine/ComputeEngine.stub";
 import {
   useActions,
   useActionsInState,
+  useDoneSavings,
 } from "@carbonFootprint/domain/hooks/useActions";
 import { createSyncEngineWithStoredActions } from "@carbonFootprint/domain/usecases/actions/syncEngineWithStoredActions";
 import { UsecasesContext } from "@common/context/UsecasesContext";
@@ -156,5 +158,36 @@ describe("useActionsInState", () => {
     const { result } = await renderHook(() => useActionsInState("inProgress"));
 
     expect(result.current.map((action) => action.id)).toEqual(["started"]);
+  });
+});
+
+describe("useDoneSavings", () => {
+  afterEach(async () => {
+    await act(async () => {
+      zustandAppStore.setState(defaultAppStore());
+    });
+  });
+
+  const withSavings = (id: string, state: ActionState, saved: number) => {
+    const action = new ActionStub(id);
+    action.state = state;
+    action.savedFootprint = saved;
+    return action;
+  };
+
+  it("sums what the done actions save", async () => {
+    await act(async () => {
+      zustandAppStore.setState({
+        actions: [
+          withSavings("done", "done", 120),
+          withSavings("also done", "done", 30),
+          withSavings("started", "inProgress", 500),
+        ],
+      });
+    });
+
+    const { result } = await renderHook(useDoneSavings);
+
+    expect(result.current).toBe(150);
   });
 });

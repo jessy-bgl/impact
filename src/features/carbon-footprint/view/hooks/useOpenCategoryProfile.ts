@@ -7,7 +7,7 @@ import {
 import { FootprintCategory } from "@carbonFootprint/domain/entities/footprints/Footprints";
 import { posthog } from "@common/config/posthog";
 
-const categoryProfileScreens: Record<
+export const categoryProfileScreens: Record<
   FootprintCategory,
   keyof EmissionsStackParamList
 > = {

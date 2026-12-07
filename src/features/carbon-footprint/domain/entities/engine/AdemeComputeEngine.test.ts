@@ -272,6 +272,15 @@ describe("AdemeComputeEngine", () => {
       return engine.getActions();
     };
 
+    it("knows every action of the model, applicable or not", () => {
+      for (const [, rule] of actionRules)
+        expect(engine.hasAction(rule!.meta!.id!)).toBe(true);
+    });
+
+    it("does not know an action outside the model", () => {
+      expect(engine.hasAction("not an action id")).toBe(false);
+    });
+
     it("identifies every action by its model id", () => {
       const modelIds = actionRules.map(([, rule]) => rule?.meta?.id);
 

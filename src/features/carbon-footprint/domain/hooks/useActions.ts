@@ -57,3 +57,11 @@ export const useActionsInState = (state: ActionState) =>
   useAppStore((store) => store.actions).filter(
     (action) => action.state === state,
   );
+
+/** What the done actions save, kgCO2e/year. */
+export const useDoneSavings = () =>
+  useAppStore((store) =>
+    store.actions
+      .filter((action) => action.state === "done")
+      .reduce((total, action) => total + action.savedFootprint, 0),
+  );

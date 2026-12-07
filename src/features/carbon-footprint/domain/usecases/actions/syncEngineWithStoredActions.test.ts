@@ -1,6 +1,7 @@
 import { ActionsStubRepository } from "@carbonFootprint/data/repositories/actions.stub.repository";
 import {
   Action,
+  ActionDoneBy,
   ActionState,
 } from "@carbonFootprint/domain/entities/action/Action";
 import { ActionStub } from "@carbonFootprint/domain/entities/action/Action.stub";
@@ -118,6 +119,99 @@ describe("syncEngineWithStoredActions", () => {
 
         expect(findStored(newId)?.state).toBe("notStarted");
       });
+    });
+  });
+
+  describe("model no longer proposes a stored action", () => {
+    const savedAction = (id: string, state: ActionState) => {
+      const action = new ActionStub(id);
+      action.state = state;
+      action.savedFootprint = 120;
+      return action;
+    };
+
+    beforeEach(() => {
+      computeEngine.modelActionIds = ["actions . done"];
+    });
+
+    it("marks an action in progress as done by the footprint", () => {
+      actionsRepository.updateActions([
+        savedAction("actions . done", "inProgress"),
+      ]);
+      setProfileWithActions(engineActions());
+
+      syncEngineWithStoredActions();
+
+      expect(findStored("actions . done")).toMatchObject({
+        state: "done",
+        doneBy: "footprint",
+        savedFootprint: 120,
+      });
+    });
+
+    it("keeps an action the user marked done", () => {
+      const done = savedAction("actions . done", "done");
+      done.doneBy = "user";
+      actionsRepository.updateActions([done]);
+      setProfileWithActions(engineActions());
+
+      syncEngineWithStoredActions();
+
+      expect(findStored("actions . done")).toMatchObject({
+        state: "done",
+        doneBy: "user",
+      });
+    });
+
+    it("drops an available action", () => {
+      actionsRepository.updateActions([
+        savedAction("actions . done", "notStarted"),
+      ]);
+      setProfileWithActions(engineActions());
+
+      syncEngineWithStoredActions();
+
+      expect(findStored("actions . done")).toBeUndefined();
+    });
+
+    it("drops an action in progress the model removed", () => {
+      actionsRepository.updateActions([
+        savedAction("actions . removed", "inProgress"),
+      ]);
+      setProfileWithActions(engineActions());
+
+      syncEngineWithStoredActions();
+
+      expect(findStored("actions . removed")).toBeUndefined();
+    });
+  });
+
+  describe("model proposes a done action again", () => {
+    const storeDone = (doneBy: ActionDoneBy) => {
+      const done = new ActionStub("actions . a");
+      done.state = "done";
+      done.doneBy = doneBy;
+      actionsRepository.updateActions([done]);
+      setProfileWithActions(engineActions());
+    };
+
+    it("puts an action done by the footprint back in progress", () => {
+      storeDone("footprint");
+
+      syncEngineWithStoredActions();
+
+      expect(findStored("actions . a")).toMatchObject({
+        state: "inProgress",
+        doneBy: undefined,
+      });
+    });
+
+    it("keeps an action the user marked done", () => {
+      storeDone("user");
+
+      syncEngineWithStoredActions();
+
+      expect(findStored("actions . a")?.state).toBe("done");
     });
   });
 

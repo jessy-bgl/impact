@@ -17,6 +17,8 @@ export interface ComputeEngine {
     questionKeys: (keyof Profile)[],
   ) => Record<keyof Profile, Question>;
   getActions: () => Action[];
+  /** Whether the model still defines an action with this id. */
+  hasAction: (actionId: string) => boolean;
   computeTransportFootprint: () => TransportFootprint;
   computeFoodFootprint: () => FoodFootprint;
   computeHousingFootprint: () => HousingFootprint;

@@ -91,6 +91,11 @@ export class AdemeComputeEngine implements ComputeEngine {
     return [...quantified, ...unquantified];
   };
 
+  public hasAction = (actionId: string): boolean =>
+    this.getActionRules().some(
+      (rule) => AdemeEngine.getActionId(rule) === actionId,
+    );
+
   private getActionRules = (): NGCRuleNode[] =>
     Object.entries(AdemeEngine.getRules())
       .filter(

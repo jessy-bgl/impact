@@ -68,7 +68,7 @@
       },
       "tabs": {
         "title": "Tes listes d'actions",
-        "body": "Retrouve les actions que tu as démarrées dans l'onglet « En cours », et celles que tu as écartées dans l'onglet « Écartées »."
+        "body": "Retrouve les actions que tu as démarrées dans l'onglet « En cours », celles que tu as réalisées dans « Réalisées », et celles que tu as écartées dans « Écartées »."
       },
       "completeProfile": {
         "title": "Des actions sur mesure",

@@ -13,6 +13,8 @@ export class ComputeEngineStub implements ComputeEngine {
   lastProfile: Profile | undefined = undefined;
   questions: Partial<Record<keyof Profile, Question>> = {};
   actions: Action[] = [];
+  /** Ids of the actions the model defines, applicable or not. */
+  modelActionIds: string[] = [];
   frenchAverageFootprint = 0;
 
   transportFootprint = new TransportFootprint({});
@@ -76,5 +78,9 @@ export class ComputeEngineStub implements ComputeEngine {
 
   getActions(): Action[] {
     return this.actions;
+  }
+
+  hasAction(actionId: string): boolean {
+    return this.modelActionIds.includes(actionId);
   }
 }

@@ -22,6 +22,7 @@ import {
   useActions,
   useActionsInState,
 } from "@carbonFootprint/domain/hooks/useActions";
+import { actionStateIcons } from "@carbonFootprint/view/screens/actions/ActionsEmptyState";
 import { ActionsList } from "@carbonFootprint/view/screens/actions/ActionsList";
 import { posthog } from "@common/config/posthog";
 import { BottomSheetProvider } from "@common/context/BottomSheetContext";
@@ -32,6 +33,7 @@ import { useTourTarget } from "@common/tour/useTourTarget";
 export type ActionsTabParamList = {
   notStartedActions: undefined;
   inProgressActions: undefined;
+  doneActions: undefined;
   skippedActions: undefined;
 };
 
@@ -115,7 +117,7 @@ export const Actions = () => {
             title: t("actionsList"),
             tabBarIcon: ({ color }) => (
               <ActionsTabIcon
-                icon="apps"
+                icon={actionStateIcons.notStarted}
                 color={color}
                 state="notStarted"
                 showCount={!isLoading}
@@ -137,7 +139,7 @@ export const Actions = () => {
             title: t("actionsInProgress"),
             tabBarIcon: ({ color }) => (
               <ActionsTabIcon
-                icon="sync"
+                icon={actionStateIcons.inProgress}
                 color={color}
                 state="inProgress"
                 showCount={!isLoading}
@@ -154,12 +156,34 @@ export const Actions = () => {
           )}
         </Tab.Screen>
         <Tab.Screen
+          name="doneActions"
+          options={{
+            title: t("actionsDone"),
+            tabBarIcon: ({ color }) => (
+              <ActionsTabIcon
+                icon={actionStateIcons.done}
+                color={color}
+                state="done"
+                showCount={!isLoading}
+              />
+            ),
+          }}
+        >
+          {() => (
+            <ActionsList
+              state="done"
+              isLoading={isLoading}
+              changeActionState={changeActionState}
+            />
+          )}
+        </Tab.Screen>
+        <Tab.Screen
           name="skippedActions"
           options={{
             title: t("actionsSkipped"),
             tabBarIcon: ({ color }) => (
               <ActionsTabIcon
-                icon="remove-circle-outline"
+                icon={actionStateIcons.skipped}
                 color={color}
                 state="skipped"
                 showCount={!isLoading}

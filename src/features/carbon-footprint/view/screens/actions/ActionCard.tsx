@@ -143,14 +143,19 @@ export const ActionCard = ({
                 )}
               </View>
             )}
+            {action.doneBy === "footprint" && (
+              <Text
+                variant="bodySmall"
+                style={{ color: colors.onSurfaceVariant }}
+              >
+                {t("doneByFootprint")}
+              </Text>
+            )}
           </View>
         </View>
       </TouchableRipple>
       <View ref={buttonsTourRef} collapsable={false}>
-        <ActionCardButtons
-          actionState={action.state}
-          updateState={updateState}
-        />
+        <ActionCardButtons action={action} updateState={updateState} />
       </View>
     </OutlinedCard>
   );

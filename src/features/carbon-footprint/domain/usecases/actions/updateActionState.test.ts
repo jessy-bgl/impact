@@ -31,6 +31,25 @@ describe("createUpdateActionState", () => {
     },
   );
 
+  it("records that the user marked the action done", () => {
+    actionsRepository.actions = [new ActionStub("some.action")];
+
+    updateActionState("some.action", "done");
+
+    expect(actionsRepository.actions[0].doneBy).toBe("user");
+  });
+
+  it("forgets who marked the action done when it changes state", () => {
+    const action = new ActionStub("some.action");
+    action.state = "done";
+    action.doneBy = "footprint";
+    actionsRepository.actions = [action];
+
+    updateActionState("some.action", "inProgress");
+
+    expect(actionsRepository.actions[0].doneBy).toBeUndefined();
+  });
+
   it("does nothing when the action id does not exist", () => {
     const action = new ActionStub("some.action");
     actionsRepository.actions = [action];
