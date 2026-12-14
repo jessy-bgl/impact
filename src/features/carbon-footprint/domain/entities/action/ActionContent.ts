@@ -7,4 +7,6 @@ export type ActionContent = {
   /** "J'y gagne" */
   benefits?: string;
   detailsUrl: string;
+  /** Day the content was taken from nosgestesclimat.fr, `YYYY-MM-DD`. */
+  updatedAt: string;
 };

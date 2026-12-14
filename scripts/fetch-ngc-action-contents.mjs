@@ -1,7 +1,8 @@
 /**
  * Downloads the content of every action page of nosgestesclimat.fr and saves
  * it to src/features/carbon-footprint/data/ngc-action-contents.json, keyed by
- * the model's action id (`meta.id`, the page's `ruleId`).
+ * the model's action id (`meta.id`, the page's `ruleId`), with the day they
+ * were fetched: the pages' own `publishedAt` is not bumped by their edits.
  *
  * The texts are not in the npm model: each page embeds them in its Next.js
  * data.
@@ -171,7 +172,11 @@ async function main() {
     console.log(`  ✓ ${path}`);
   }
 
-  writeFileSync(OUTPUT_PATH, `${JSON.stringify(contents, null, 2)}\n`);
+  const updatedAt = new Date().toISOString().slice(0, 10);
+  writeFileSync(
+    OUTPUT_PATH,
+    `${JSON.stringify({ updatedAt, actions: contents }, null, 2)}\n`,
+  );
   console.log(
     `\nWritten ${Object.keys(contents).length} actions to ${OUTPUT_PATH}`,
   );

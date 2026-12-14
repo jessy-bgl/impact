@@ -10,6 +10,7 @@ import {
 import { FootprintCategoryViewModel } from "@carbonFootprint/domain/entities/footprints/FootprintViewModel";
 import { DescriptionSheetContent } from "@carbonFootprint/view/components/DescriptionSheetContent";
 import { MarkdownText } from "@carbonFootprint/view/components/MarkdownText";
+import { formatLongDate } from "@carbonFootprint/view/screens/history/historyFormat";
 import { useCategoryPalette } from "@carbonFootprint/view/theme/categoryPalette";
 import { useCustomBottomSheetModal } from "@common/context/BottomSheetContext";
 import { UsecasesContext } from "@common/context/UsecasesContext";
@@ -23,7 +24,7 @@ export const useShowActionDescription = (
 ) => {
   const { t } = useTranslation(["common", "actions"]);
 
-  const { roundness } = useTheme();
+  const { roundness, colors } = useTheme();
 
   const fill = useCategoryPalette()[footprintViewModel.styleKey];
   const ink = readableTextOn(fill);
@@ -83,6 +84,12 @@ export const useShowActionDescription = (
             >
               {t("actions:learnMore")}
             </Button>
+            <Text
+              variant="bodySmall"
+              style={{ color: colors.onSurfaceVariant }}
+            >
+              {t("actions:source", { date: formatLongDate(content.updatedAt) })}
+            </Text>
           </>
         )}
       </DescriptionSheetContent>,

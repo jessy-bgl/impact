@@ -104,7 +104,7 @@ Les actions viennent du modèle (règles `actions . *`, identifiées par leur `m
 node scripts/fetch-ngc-action-contents.mjs
 ```
 
-Le script régénère `src/features/carbon-footprint/data/ngc-action-contents.json`.
+Le script régénère `src/features/carbon-footprint/data/ngc-action-contents.json` et y inscrit la date du jour (`updatedAt`). Chaque fiche l'affiche avec la source, comme l'exigent les conditions de réutilisation de l'ADEME : ne pas modifier le contenu à la main.
 
 Si l'ADEME remplace des actions, `legacyActions.ts` associe une ancienne action à son équivalent direct pour conserver l'état choisi par l'utilisateur (en cours, écartée).
 

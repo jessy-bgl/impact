@@ -10,6 +10,7 @@
   },
   "showDetails": "Affiche le détail de l'action",
   "learnMore": "En savoir plus sur Nos Gestes Climat",
+  "source": "Source : ADEME, Nos Gestes Climat. Contenu mis à jour le {{date}}.",
   "sections": {
     "understand": "Je comprends l'enjeu",
     "act": "J'agis",

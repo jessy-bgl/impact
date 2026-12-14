@@ -17,7 +17,7 @@
     "with": "avec",
     "concreteActions": "des actions concrètes",
     "instructions": "Pour te donner un aperçu instantané, le simulateur* contient déjà des valeurs par défaut. Tu peux les modifier à tout moment pour obtenir des résultats personnalisés.",
-    "simulatorInfo": "Le simulateur est basé sur les données de l'ADEME",
+    "simulatorInfo": "Le simulateur utilise les données de Nos Gestes Climat (ADEME). Impact est une application indépendante, non affiliée à l'ADEME.",
     "Understood": "Compris !"
   },
   "profile": {
