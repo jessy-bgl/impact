@@ -18,8 +18,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AppNavigator, AppTabParamList } from "@app/AppNavigator";
 import { useAppTheme } from "@app/AppTheme";
-import { Intro } from "@app/pages/Intro";
 import { DemoSafeArea } from "@app/DemoSafeArea";
+import { Intro } from "@app/pages/Intro";
 import { PERSISTENCE_KEY, useApp } from "@app/useApp";
 import { ActionsTourProvider } from "@carbonFootprint/view/tour/ActionsTourProvider";
 import { ProfileTourProvider } from "@carbonFootprint/view/tour/ProfileTourProvider";
